@@ -23,20 +23,25 @@ jobs:
     - name: Generate Missing Gradle Wrapper
       run: gradle wrapper
 
-    - name: Decode Keystore Securely
-      env:
-        DATA_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+    - name: Create Fresh Keystore Automatically
       run: |
-        echo "$DATA_BASE64" | base64 --decode > weather_release.jks
+        keytool -genkey -v \
+          -keystore weather_release.jks \
+          -storepass "AbhayWeather2026" \
+          -alias "weather_key" \
+          -keypass "AbhayWeather2026" \
+          -keyalg RSA -keysize 2048 -validity 10000 \
+          -dname "CN=Abhay Chaudhary,O=Personal,C=IN"
 
     - name: Build and Sign Release APK
       run: |
         chmod +x gradlew
         ./gradlew assembleRelease \
+          -Pksp.useKSPDaemon=false \
           -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/weather_release.jks \
-          -Pandroid.injected.signing.store.password="AbhayWeather2026@Pass" \
+          -Pandroid.injected.signing.store.password="AbhayWeather2026" \
           -Pandroid.injected.signing.key.alias="weather_key" \
-          -Pandroid.injected.signing.key.password="AbhayWeather2026@Pass"
+          -Pandroid.injected.signing.key.password="AbhayWeather2026"
 
     - name: Upload Release APK Artifact
       uses: actions/upload-artifact@v4
