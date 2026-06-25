@@ -1,0 +1,6 @@
+{
+  "name": "Weather App",
+  "description": "A minimalist Weather App with 5-day forecast, AQI, and AdMob integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
