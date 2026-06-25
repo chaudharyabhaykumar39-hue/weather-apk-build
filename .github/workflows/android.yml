@@ -25,13 +25,13 @@ jobs:
 
     - name: Decode Keystore
       run: |
-        echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/weather_release.jks
+        echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > weather_release.jks
 
     - name: Build and Sign Release APK
       run: |
         chmod +x gradlew
         ./gradlew assembleRelease \
-          -Pandroid.injected.signing.store.file=weather_release.jks \
+          -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/weather_release.jks \
           -Pandroid.injected.signing.store.password=AbhayWeather2026@Pass \
           -Pandroid.injected.signing.key.alias=weather_key \
           -Pandroid.injected.signing.key.password=AbhayWeather2026@Pass
@@ -41,4 +41,3 @@ jobs:
       with:
         name: WeatherApp-Release-APK
         path: "**/build/outputs/apk/release/*-release.apk"
-        
