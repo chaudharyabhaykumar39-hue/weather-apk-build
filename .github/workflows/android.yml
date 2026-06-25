@@ -1,4 +1,4 @@
-name: Android APK Build
+name: Android Release APK Build
 
 on:
   push:
@@ -23,17 +23,22 @@ jobs:
     - name: Generate Missing Gradle Wrapper
       run: gradle wrapper
 
-    - name: Generate Dummy Debug Keystore
+    - name: Decode Keystore
       run: |
-        keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+        echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > app/weather_release.jks
 
-    - name: Build Debug APK
+    - name: Build and Sign Release APK
       run: |
         chmod +x gradlew
-        ./gradlew assembleDebug
+        ./gradlew assembleRelease \
+          -Pandroid.injected.signing.store.file=weather_release.jks \
+          -Pandroid.injected.signing.store.password=AbhayWeather2026@Pass \
+          -Pandroid.injected.signing.key.alias=weather_key \
+          -Pandroid.injected.signing.key.password=AbhayWeather2026@Pass
 
-    - name: Upload APK Artifact
+    - name: Upload Release APK Artifact
       uses: actions/upload-artifact@v4
       with:
-        name: WeatherApp-APK
-        path: "**/build/outputs/apk/debug/*-debug.apk"
+        name: WeatherApp-Release-APK
+        path: "**/build/outputs/apk/release/*-release.apk"
+        
